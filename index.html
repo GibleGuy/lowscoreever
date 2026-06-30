@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0a0a1a;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    /* Animated background */
+    .bg {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(120, 40, 200, .25) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(0, 180, 255, .2) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(255, 0, 120, .15) 0%, transparent 50%),
+        #0a0a1a;
+    }
+
+    .stars {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.6), transparent),
+        radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,.4), transparent),
+        radial-gradient(1.5px 1.5px at 50% 40%, rgba(255,255,255,.7), transparent),
+        radial-gradient(1px 1px at 70% 10%, rgba(255,255,255,.5), transparent),
+        radial-gradient(1px 1px at 90% 60%, rgba(255,255,255,.3), transparent),
+        radial-gradient(1.5px 1.5px at 15% 85%, rgba(255,255,255,.5), transparent),
+        radial-gradient(1px 1px at 60% 90%, rgba(255,255,255,.4), transparent),
+        radial-gradient(1px 1px at 85% 45%, rgba(255,255,255,.6), transparent);
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: .6; }
+      100% { opacity: 1; }
+    }
+
+    .container {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      background: linear-gradient(135deg, #a855f7, #3b82f6, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+      text-shadow: none;
+      filter: drop-shadow(0 0 30px rgba(168, 85, 247, .3));
+    }
+
+    .subtitle {
+      color: rgba(255,255,255,.5);
+      font-size: 1rem;
+      margin-bottom: 3rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    /* Start Button */
+    #start-btn {
+      position: relative;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 1.4rem;
+      letter-spacing: 0.1em;
+      color: #fff;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      border: none;
+      padding: 1.1rem 3.5rem;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(.4, 0, .2, 1);
+      box-shadow:
+        0 0 30px rgba(124, 58, 237, .4),
+        0 0 60px rgba(37, 99, 235, .2),
+        inset 0 1px 0 rgba(255,255,255,.15);
+      overflow: hidden;
+    }
+
+    #start-btn::before {
+      content: '';
+      position: absolute; inset: -2px;
+      border-radius: 62px;
+      background: linear-gradient(135deg, #a855f7, #3b82f6, #06b6d4, #a855f7);
+      background-size: 300% 300%;
+      z-index: -1;
+      animation: borderGlow 3s ease infinite;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    #start-btn:hover::before { opacity: 1; }
+
+    #start-btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow:
+        0 0 50px rgba(124, 58, 237, .6),
+        0 0 100px rgba(37, 99, 235, .3);
+    }
+
+    #start-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    @keyframes borderGlow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Score Display */
+    #score-display {
+      margin-top: 3rem;
+      opacity: 0;
+      transform: translateY(30px) scale(0.9);
+      transition: all 0.8s cubic-bezier(.4, 0, .2, 1);
+      pointer-events: none;
+    }
+
+    #score-display.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .score-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      color: rgba(255,255,255,.5);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+
+    .score-value {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.6rem, 4vw, 3rem);
+      color: #ff3366;
+      text-shadow: 0 0 40px rgba(255, 51, 102, .6), 0 0 80px rgba(255, 51, 102, .3);
+      animation: scoreGlow 2s ease-in-out infinite alternate;
+      line-height: 1.3;
+      word-break: break-all;
+    }
+
+    .score-value .exponent {
+      font-size: 0.5em;
+      vertical-align: super;
+      color: #ff6699;
+    }
+
+    @keyframes scoreGlow {
+      0% { text-shadow: 0 0 30px rgba(255, 51, 102, .5), 0 0 60px rgba(255, 51, 102, .2); }
+      100% { text-shadow: 0 0 50px rgba(255, 51, 102, .8), 0 0 100px rgba(255, 51, 102, .4); }
+    }
+
+    /* Shake animation */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10% { transform: translateX(-8px) rotate(-1deg); }
+      20% { transform: translateX(8px) rotate(1deg); }
+      30% { transform: translateX(-6px) rotate(-0.5deg); }
+      40% { transform: translateX(6px) rotate(0.5deg); }
+      50% { transform: translateX(-4px); }
+      60% { transform: translateX(4px); }
+      70% { transform: translateX(-2px); }
+      80% { transform: translateX(2px); }
+    }
+
+    .shake { animation: shake 0.6s ease; }
+
+    /* Particles */
+    .particle {
+      position: fixed;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10;
+      animation: particleFly 1.2s ease-out forwards;
+    }
+
+    @keyframes particleFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+    }
+
+    /* Hidden state for button after click */
+    #start-btn.clicked {
+      animation: btnPulse 0.3s ease;
+    }
+
+    @keyframes btnPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+
+    .flavor-text {
+      margin-top: 1.5rem;
+      color: rgba(255,255,255,.35);
+      font-size: 0.85rem;
+      font-style: italic;
+      opacity: 0;
+      transition: opacity 0.8s ease 0.5s;
+    }
+
+    .flavor-text.visible { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="stars"></div>
+
+  <div class="container">
+    <h1>THE GAME</h1>
+    <p class="subtitle">Are you ready to see your score?</p>
+
+    <button id="start-btn" onclick="startGame()">START</button>
+
+    <div id="score-display">
+      <p class="score-label">Your Final Score</p>
+      <p class="score-value">-10<span class="exponent">99999999999999999</span></p>
+      <p id="flavor" class="flavor-text">A new record... in the wrong direction.</p>
+    </div>
+  </div>
+
+  <script>
+    function spawnParticles(x, y) {
+      const colors = ['#ff3366', '#a855f7', '#3b82f6', '#06b6d4', '#ff6699'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.className = 'particle';
+        const angle = (Math.PI * 2 * i) / 24;
+        const dist = 80 + Math.random() * 120;
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        el.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        el.style.width = (3 + Math.random() * 5) + 'px';
+        el.style.height = el.style.width;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+      }
+    }
+
+    function startGame() {
+      const btn = document.getElementById('start-btn');
+      const scoreDisplay = document.getElementById('score-display');
+      const flavor = document.getElementById('flavor');
+
+      // Button click effect
+      btn.classList.add('clicked');
+      const rect = btn.getBoundingClientRect();
+      spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+      // Show score after a brief dramatic pause
+      setTimeout(() => {
+        scoreDisplay.classList.add('visible');
+        document.querySelector('.container').classList.add('shake');
+        spawnParticles(window.innerWidth / 2, window.innerHeight / 2);
+        flavor.classList.add('visible');
+      }, 400);
+
+      // Change button text
+      btn.textContent = 'PLAY AGAIN';
+      btn.onclick = () => location.reload();
+    }
+  </script>
+</body>
+</html>
