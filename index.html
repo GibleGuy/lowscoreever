@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Game</title>
+  <title>The Lowest Score Ever</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -18,7 +18,6 @@
       overflow: hidden;
     }
 
-    /* Animated background */
     .bg {
       position: fixed; inset: 0; z-index: 0;
       background:
@@ -50,42 +49,72 @@
     .container {
       position: relative; z-index: 1;
       text-align: center;
-      padding: 3rem;
+      padding: 2rem;
+      max-width: 700px;
+      width: 100%;
     }
 
     h1 {
       font-family: 'Orbitron', sans-serif;
       font-weight: 900;
-      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
       background: linear-gradient(135deg, #a855f7, #3b82f6, #06b6d4);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
       letter-spacing: 0.05em;
-      margin-bottom: 1rem;
-      text-shadow: none;
+      margin-bottom: 0.8rem;
       filter: drop-shadow(0 0 30px rgba(168, 85, 247, .3));
     }
 
     .subtitle {
       color: rgba(255,255,255,.5);
       font-size: 1rem;
-      margin-bottom: 3rem;
+      margin-bottom: 2.5rem;
       letter-spacing: 0.15em;
       text-transform: uppercase;
     }
 
-    /* Start Button */
-    #start-btn {
+    /* Cheat code hint */
+    .code-hint {
+      position: fixed;
+      bottom: 1rem; right: 1.5rem;
+      z-index: 5;
+      display: flex; gap: 4px;
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    .code-hint.visible { opacity: 1; }
+    .code-letter {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      color: rgba(255,255,255,.2);
+      text-transform: uppercase;
+      transition: all 0.3s;
+    }
+    .code-letter.active {
+      background: rgba(168, 85, 247, .3);
+      border-color: #a855f7;
+      color: #a855f7;
+      box-shadow: 0 0 12px rgba(168, 85, 247, .4);
+    }
+
+    /* Buttons */
+    .btn {
       position: relative;
       font-family: 'Orbitron', sans-serif;
       font-weight: 700;
-      font-size: 1.4rem;
+      font-size: 1.3rem;
       letter-spacing: 0.1em;
       color: #fff;
       background: linear-gradient(135deg, #7c3aed, #2563eb);
       border: none;
-      padding: 1.1rem 3.5rem;
+      padding: 1rem 3rem;
       border-radius: 60px;
       cursor: pointer;
       transition: all 0.4s cubic-bezier(.4, 0, .2, 1);
@@ -96,7 +125,7 @@
       overflow: hidden;
     }
 
-    #start-btn::before {
+    .btn::before {
       content: '';
       position: absolute; inset: -2px;
       border-radius: 62px;
@@ -108,27 +137,152 @@
       transition: opacity 0.4s;
     }
 
-    #start-btn:hover::before { opacity: 1; }
+    .btn:hover::before { opacity: 1; }
 
-    #start-btn:hover {
+    .btn:hover {
       transform: translateY(-3px) scale(1.05);
       box-shadow:
         0 0 50px rgba(124, 58, 237, .6),
         0 0 100px rgba(37, 99, 235, .3);
     }
 
-    #start-btn:active {
-      transform: translateY(0) scale(0.97);
-    }
+    .btn:active { transform: translateY(0) scale(0.97); }
 
     @keyframes borderGlow {
       0%, 100% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
     }
 
+    /* Secret Menu */
+    #secret-menu {
+      display: none;
+      margin-top: 2rem;
+      animation: fadeSlideIn 0.6s ease forwards;
+    }
+
+    #secret-menu.visible { display: block; }
+
+    .secret-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #f0abfc;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 20px rgba(240, 171, 252, .5);
+    }
+
+    .secret-subtitle {
+      color: rgba(255,255,255,.4);
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .secret-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      align-items: center;
+    }
+
+    .secret-btn {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      color: #fff;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 0.85rem 2rem;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: 100%;
+      max-width: 420px;
+      backdrop-filter: blur(10px);
+    }
+
+    .secret-btn:hover {
+      background: rgba(168, 85, 247, .15);
+      border-color: #a855f7;
+      box-shadow: 0 0 25px rgba(168, 85, 247, .25);
+      transform: translateY(-2px);
+    }
+
+    .secret-btn.negative { border-color: rgba(255, 51, 102, .3); }
+    .secret-btn.negative:hover {
+      background: rgba(255, 51, 102, .15);
+      border-color: #ff3366;
+      box-shadow: 0 0 25px rgba(255, 51, 102, .25);
+    }
+
+    .secret-btn.positive { border-color: rgba(52, 211, 153, .3); }
+    .secret-btn.positive:hover {
+      background: rgba(52, 211, 153, .15);
+      border-color: #34d399;
+      box-shadow: 0 0 25px rgba(52, 211, 153, .25);
+    }
+
+    .secret-btn.custom { border-color: rgba(251, 191, 36, .3); }
+    .secret-btn.custom:hover {
+      background: rgba(251, 191, 36, .15);
+      border-color: #fbbf24;
+      box-shadow: 0 0 25px rgba(251, 191, 36, .25);
+    }
+
+    /* Custom score input */
+    #custom-input-area {
+      display: none;
+      margin-top: 1rem;
+      animation: fadeSlideIn 0.4s ease forwards;
+    }
+
+    #custom-input-area.visible { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
+
+    #custom-score {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem;
+      color: #fbbf24;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(251, 191, 36, .3);
+      border-radius: 12px;
+      padding: 0.8rem 1.2rem;
+      text-align: center;
+      width: 100%;
+      max-width: 350px;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    #custom-score:focus {
+      border-color: #fbbf24;
+      box-shadow: 0 0 20px rgba(251, 191, 36, .2);
+    }
+
+    #custom-score::placeholder { color: rgba(251, 191, 36, .3); }
+
+    .submit-btn {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #0a0a1a;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      border: none;
+      padding: 0.7rem 2rem;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .submit-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(251, 191, 36, .4);
+    }
+
     /* Score Display */
     #score-display {
-      margin-top: 3rem;
+      margin-top: 2.5rem;
       opacity: 0;
       transform: translateY(30px) scale(0.9);
       transition: all 0.8s cubic-bezier(.4, 0, .2, 1);
@@ -138,37 +292,83 @@
     #score-display.visible {
       opacity: 1;
       transform: translateY(0) scale(1);
+      pointer-events: auto;
     }
 
     .score-label {
       font-family: 'Orbitron', sans-serif;
-      font-size: 1rem;
+      font-size: 0.9rem;
       color: rgba(255,255,255,.5);
       letter-spacing: 0.2em;
       text-transform: uppercase;
-      margin-bottom: 0.8rem;
+      margin-bottom: 0.6rem;
     }
 
     .score-value {
       font-family: 'Orbitron', sans-serif;
       font-weight: 900;
-      font-size: clamp(1.6rem, 4vw, 3rem);
-      color: #ff3366;
-      text-shadow: 0 0 40px rgba(255, 51, 102, .6), 0 0 80px rgba(255, 51, 102, .3);
-      animation: scoreGlow 2s ease-in-out infinite alternate;
+      font-size: clamp(1.8rem, 5vw, 3.5rem);
       line-height: 1.3;
       word-break: break-all;
+      transition: color 0.5s;
     }
 
     .score-value .exponent {
       font-size: 0.5em;
       vertical-align: super;
-      color: #ff6699;
+    }
+
+    .score-negative {
+      color: #ff3366;
+      text-shadow: 0 0 40px rgba(255, 51, 102, .6), 0 0 80px rgba(255, 51, 102, .3);
+    }
+
+    .score-positive {
+      color: #34d399;
+      text-shadow: 0 0 40px rgba(52, 211, 153, .6), 0 0 80px rgba(52, 211, 153, .3);
+    }
+
+    .score-neutral {
+      color: #60a5fa;
+      text-shadow: 0 0 40px rgba(96, 165, 250, .6), 0 0 80px rgba(96, 165, 250, .3);
+    }
+
+    .score-custom {
+      color: #fbbf24;
+      text-shadow: 0 0 40px rgba(251, 191, 36, .6), 0 0 80px rgba(251, 191, 36, .3);
     }
 
     @keyframes scoreGlow {
-      0% { text-shadow: 0 0 30px rgba(255, 51, 102, .5), 0 0 60px rgba(255, 51, 102, .2); }
-      100% { text-shadow: 0 0 50px rgba(255, 51, 102, .8), 0 0 100px rgba(255, 51, 102, .4); }
+      0% { filter: brightness(1); }
+      50% { filter: brightness(1.3); }
+      100% { filter: brightness(1); }
+    }
+
+    .quip {
+      margin-top: 1.2rem;
+      color: rgba(255,255,255,.45);
+      font-size: 0.95rem;
+      font-style: italic;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.5;
+      opacity: 0;
+      transition: opacity 0.8s ease 0.4s;
+    }
+
+    .quip.visible { opacity: 1; }
+
+    .play-again {
+      margin-top: 2rem;
+      opacity: 0;
+      transition: opacity 0.6s ease 0.8s;
+    }
+    .play-again.visible { opacity: 1; }
+
+    .play-again .btn {
+      font-size: 0.9rem;
+      padding: 0.8rem 2rem;
     }
 
     /* Shake animation */
@@ -186,6 +386,11 @@
 
     .shake { animation: shake 0.6s ease; }
 
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     /* Particles */
     .particle {
       position: fixed;
@@ -201,49 +406,184 @@
       100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
     }
 
-    /* Hidden state for button after click */
-    #start-btn.clicked {
-      animation: btnPulse 0.3s ease;
-    }
-
-    @keyframes btnPulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(0.92); }
-      100% { transform: scale(1); }
-    }
-
-    .flavor-text {
-      margin-top: 1.5rem;
-      color: rgba(255,255,255,.35);
-      font-size: 0.85rem;
-      font-style: italic;
+    /* Unlock flash */
+    .unlock-flash {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle, rgba(168, 85, 247, .3) 0%, transparent 70%);
+      z-index: 5;
+      pointer-events: none;
       opacity: 0;
-      transition: opacity 0.8s ease 0.5s;
+      animation: flash 0.8s ease forwards;
     }
 
-    .flavor-text.visible { opacity: 1; }
+    @keyframes flash {
+      0% { opacity: 0; }
+      30% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* Hide elements */
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="bg"></div>
   <div class="stars"></div>
 
-  <div class="container">
+  <!-- Cheat code indicator -->
+  <div class="code-hint" id="code-hint">
+    <div class="code-letter" id="cl-0">g</div>
+    <div class="code-letter" id="cl-1">i</div>
+    <div class="code-letter" id="cl-2">b</div>
+    <div class="code-letter" id="cl-3">l</div>
+    <div class="code-letter" id="cl-4">e</div>
+  </div>
+
+  <div class="container" id="main-container">
     <h1>THE GAME</h1>
-    <p class="subtitle">Are you ready to see your score?</p>
+    <p class="subtitle" id="subtitle">Press start to discover your score</p>
 
-    <button id="start-btn" onclick="startGame()">START</button>
+    <!-- Start screen -->
+    <div id="start-screen">
+      <button class="btn" id="start-btn" onclick="startGame()">START</button>
+    </div>
 
+    <!-- Secret Menu -->
+    <div id="secret-menu">
+      <div class="secret-title">🔓 Secret Menu Unlocked</div>
+      <p class="secret-subtitle">Choose your destiny wisely... or don't.</p>
+      <div class="secret-options">
+        <button class="secret-btn negative" onclick="chooseScore('neg')">
+          💀 Score: -10<sup>99999999999999999999999999999</sup>
+        </button>
+        <button class="secret-btn positive" onclick="chooseScore('pos')">
+          🏆 Score: 10<sup>99999999999999999999999999999</sup>
+        </button>
+        <button class="secret-btn custom" onclick="showCustomInput()">
+          ✏️ Custom Score — Type Anything
+        </button>
+      </div>
+      <div id="custom-input-area">
+        <input type="text" id="custom-score" placeholder="Enter your wildest score..." maxlength="100" />
+        <button class="submit-btn" onclick="submitCustomScore()">LOCK IT IN</button>
+      </div>
+    </div>
+
+    <!-- Score Display -->
     <div id="score-display">
       <p class="score-label">Your Final Score</p>
-      <p class="score-value">-10<span class="exponent">99999999999999999</span></p>
-      <p id="flavor" class="flavor-text">A new record... in the wrong direction.</p>
+      <p class="score-value" id="score-value"></p>
+      <p class="quip" id="quip"></p>
+      <div class="play-again" id="play-again">
+        <button class="btn" onclick="location.reload()">PLAY AGAIN</button>
+      </div>
     </div>
   </div>
 
   <script>
-    function spawnParticles(x, y) {
-      const colors = ['#ff3366', '#a855f7', '#3b82f6', '#06b6d4', '#ff6699'];
+    // ── Cheat Code System ──
+    const SECRET_CODE = 'gible';
+    let codeProgress = 0;
+    let secretUnlocked = false;
+    let gameStarted = false;
+
+    document.addEventListener('keydown', (e) => {
+      if (gameStarted || secretUnlocked) return;
+      const key = e.key.toLowerCase();
+
+      if (key === SECRET_CODE[codeProgress]) {
+        document.getElementById('code-hint').classList.add('visible');
+        document.getElementById('cl-' + codeProgress).classList.add('active');
+        codeProgress++;
+
+        if (codeProgress === SECRET_CODE.length) {
+          unlockSecretMenu();
+        }
+      } else {
+        // Reset on wrong key
+        codeProgress = 0;
+        document.querySelectorAll('.code-letter').forEach(el => el.classList.remove('active'));
+        document.getElementById('code-hint').classList.remove('visible');
+      }
+    });
+
+    function unlockSecretMenu() {
+      secretUnlocked = true;
+
+      // Flash effect
+      const flash = document.createElement('div');
+      flash.className = 'unlock-flash';
+      document.body.appendChild(flash);
+      setTimeout(() => flash.remove(), 800);
+
+      // Particles
+      spawnParticles(window.innerWidth / 2, window.innerHeight / 2, ['#f0abfc', '#a855f7', '#c084fc']);
+
+      // Hide start, show secret menu
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('secret-menu').classList.add('visible');
+      document.getElementById('subtitle').textContent = 'You found the secret... now choose wisely';
+      document.getElementById('code-hint').classList.remove('visible');
+    }
+
+    // ── Quips ──
+    const quips = {
+      zero: [
+        "You scored literally nothing. Impressive commitment to mediocrity.",
+        "Zero. Nada. Zilch. You are the void.",
+        "Mathematically, you don't exist in this game.",
+      ],
+      low: [
+        "Even a calculator on sleep mode could beat this.",
+        "Your score called. It wants to be put out of its misery.",
+        "That's not a score, that's a cry for help.",
+        "Somewhere, a potato just outscored you.",
+      ],
+      mid: [
+        "Perfectly average. Like room-temperature water.",
+        "You're the human equivalent of a participation trophy.",
+        "Not bad, not good. You are the color beige.",
+        "C+ energy. Your parents are... present.",
+      ],
+      high: [
+        "Okay, that's actually decent. Suspicious, but decent.",
+        "Did you... did you actually try? Weird flex.",
+        "Your score has entered the 'humble brag' territory.",
+      ],
+      perfect: [
+        "10,000?! You either cheated or you're a god. Both are cool.",
+        "MAX SCORE! The game wasn't ready for you.",
+        "You won so hard the code is questioning its own existence.",
+      ],
+      negInfinity: [
+        "Congratulations, you've scored lower than the concept of failure itself.",
+        "Scientists will study this score for centuries and still not comprehend.",
+        "You didn't just lose the game. You lost every possible game in every possible universe.",
+        "This score is so low it wrapped around and became a philosophical statement.",
+      ],
+      posInfinity: [
+        "You just scored higher than the number of atoms in the observable universe. Times itself. Times itself again.",
+        "The scoreboard just filed a restraining order against this number.",
+        "This score is so high, mathematicians are crying.",
+        "God looked at this score and said 'that's a bit much, innit?'",
+      ],
+      custom: [
+        "Ah yes, the classic 'make up your own score' strategy.",
+        "The audacity. The sheer, unhinged audacity.",
+        "You typed that with your whole chest, didn't you?",
+        "Technically valid. Emotionally questionable.",
+        "The scoreboard accepted it, but it's judging you.",
+      ],
+    };
+
+    function getQuip(category) {
+      const list = quips[category];
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    // ── Particles ──
+    function spawnParticles(x, y, colors) {
+      colors = colors || ['#ff3366', '#a855f7', '#3b82f6', '#06b6d4', '#ff6699'];
       for (let i = 0; i < 24; i++) {
         const el = document.createElement('div');
         el.className = 'particle';
@@ -261,27 +601,101 @@
       }
     }
 
+    // ── Normal Game ──
     function startGame() {
-      const btn = document.getElementById('start-btn');
-      const scoreDisplay = document.getElementById('score-display');
-      const flavor = document.getElementById('flavor');
+      gameStarted = true;
+      const score = Math.floor(Math.random() * 10001); // 0–10000
 
-      // Button click effect
-      btn.classList.add('clicked');
-      const rect = btn.getBoundingClientRect();
-      spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      let category;
+      if (score === 0) category = 'zero';
+      else if (score <= 2000) category = 'low';
+      else if (score <= 6000) category = 'mid';
+      else if (score < 10000) category = 'high';
+      else category = 'perfect';
 
-      // Show score after a brief dramatic pause
+      let colorClass = 'score-neutral';
+      if (score <= 2000) colorClass = 'score-negative';
+      else if (score >= 8000) colorClass = 'score-positive';
+
+      showScore(score.toLocaleString(), colorClass, category);
+    }
+
+    // ── Secret Menu Choices ──
+    function chooseScore(type) {
+      document.getElementById('secret-menu').classList.add('hidden');
+
+      if (type === 'neg') {
+        const html = '-10<span class="exponent">99999999999999999999999999999</span>';
+        showScoreHTML(html, 'score-negative', 'negInfinity');
+      } else if (type === 'pos') {
+        const html = '10<span class="exponent">99999999999999999999999999999</span>';
+        showScoreHTML(html, 'score-positive', 'posInfinity');
+      }
+    }
+
+    function showCustomInput() {
+      document.getElementById('custom-input-area').classList.add('visible');
+      document.getElementById('custom-score').focus();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && document.getElementById('custom-input-area').classList.contains('visible')) {
+        submitCustomScore();
+      }
+    });
+
+    function submitCustomScore() {
+      const input = document.getElementById('custom-score').value.trim();
+      if (!input) return;
+
+      document.getElementById('secret-menu').classList.add('hidden');
+
+      // Escape HTML
+      const safe = input.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      showScoreHTML(safe, 'score-custom', 'custom');
+    }
+
+    // ── Display Score ──
+    function showScore(text, colorClass, quipCategory) {
+      const scoreEl = document.getElementById('score-value');
+      scoreEl.textContent = text;
+      scoreEl.className = 'score-value ' + colorClass;
+      revealScore(quipCategory);
+    }
+
+    function showScoreHTML(html, colorClass, quipCategory) {
+      const scoreEl = document.getElementById('score-value');
+      scoreEl.innerHTML = html;
+      scoreEl.className = 'score-value ' + colorClass;
+      revealScore(quipCategory);
+    }
+
+    function revealScore(quipCategory) {
+      gameStarted = true;
+
+      // Hide start screen
+      document.getElementById('start-screen').classList.add('hidden');
+
+      // Particles + shake
+      const btn = document.querySelector('.btn');
+      if (btn) {
+        const rect = btn.getBoundingClientRect();
+        spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+
       setTimeout(() => {
-        scoreDisplay.classList.add('visible');
-        document.querySelector('.container').classList.add('shake');
+        document.getElementById('score-display').classList.add('visible');
+        document.getElementById('main-container').classList.add('shake');
         spawnParticles(window.innerWidth / 2, window.innerHeight / 2);
-        flavor.classList.add('visible');
-      }, 400);
 
-      // Change button text
-      btn.textContent = 'PLAY AGAIN';
-      btn.onclick = () => location.reload();
+        // Quip
+        const quipEl = document.getElementById('quip');
+        quipEl.textContent = getQuip(quipCategory);
+        quipEl.classList.add('visible');
+
+        // Play again
+        document.getElementById('play-again').classList.add('visible');
+      }, 300);
     }
   </script>
 </body>
